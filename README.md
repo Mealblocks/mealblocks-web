@@ -57,33 +57,3 @@ The workflow at `.github/workflows/main.yml` runs on every push to `main` and ca
 | Deploy | Deploy the verified build to GitHub Pages. |
 
 Publishing and deployment only run after the build, tests, lint, and Sonar quality gate have all passed. External GitHub Actions are pinned to reviewed release commits and Dependabot checks action, npm, and Docker updates weekly.
-
-## One-time repository setup
-
-### SonarQube Cloud
-
-1. Import `Mealblocks/mealblocks-web` into [SonarQube Cloud](https://sonarcloud.io/).
-2. Disable SonarQube Cloud Automatic Analysis for the project because analysis is performed by CI.
-3. In **Settings → Secrets and variables → Actions → Variables**, add:
-   - `SONAR_ORGANIZATION`: the organization key shown by SonarQube Cloud.
-   - `SONAR_PROJECT_KEY`: the project key shown by SonarQube Cloud.
-4. In **Settings → Secrets and variables → Actions → Secrets**, add:
-   - `SONAR_TOKEN`: a project analysis token created in SonarQube Cloud.
-
-The pipeline intentionally fails in `QualityGate` when any of these settings is missing. Secret values are never stored in the repository.
-
-### GitHub Pages
-
-1. Open **Settings → Pages** in this repository.
-2. Under **Build and deployment**, select **GitHub Actions** as the source.
-3. Optionally restrict the generated `github-pages` environment to the `main` branch.
-
-After a successful pipeline, the application is published at:
-
-`https://mealblocks.github.io/mealblocks-web/`
-
-Client-side routes use hashes, for example `https://mealblocks.github.io/mealblocks-web/#/ricette`, so refreshes and shared links work on static hosting.
-
-### GitHub Container Registry
-
-The workflow uses the repository `GITHUB_TOKEN`; no registry password is required. The organization must allow GitHub Actions to create packages. After the first publication, set the `mealblocks-web` container package visibility to public in the package settings when anonymous pulls are required.
