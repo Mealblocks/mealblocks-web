@@ -1,11 +1,14 @@
 import { defineConfig, devices } from '@playwright/test'
 
+const basePath = process.env.E2E_BASE_PATH ?? '/mealblocks-web/'
+const baseURL = `http://127.0.0.1:4173${basePath}`
+
 export default defineConfig({
   testDir: './e2e',
   fullyParallel: false,
   reporter: 'list',
   use: {
-    baseURL: 'http://127.0.0.1:4173',
+    baseURL,
     trace: 'retain-on-failure',
     screenshot: 'only-on-failure',
   },
@@ -16,8 +19,8 @@ export default defineConfig({
     },
   ],
   webServer: {
-    command: 'npm run dev -- --host 127.0.0.1 --port 4173',
-    url: 'http://127.0.0.1:4173',
-    reuseExistingServer: true,
+    command: `VITE_BASE_PATH=${basePath} npm run build && npm run preview -- --host 127.0.0.1 --port 4173 --base ${basePath}`,
+    url: baseURL,
+    reuseExistingServer: false,
   },
 })

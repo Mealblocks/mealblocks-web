@@ -71,4 +71,60 @@ describe('Mealblocks user flows', () => {
     expect(screen.getByText('Ceci')).toBeInTheDocument()
     expect(randomUuid).toHaveBeenCalledOnce()
   })
+
+  it('searches the recipe library and confirms destructive deletion', async () => {
+    const user = userEvent.setup()
+    renderApp('/ricette')
+
+    const search = screen.getByRole('searchbox', { name: 'Cerca ricette' })
+    await user.type(search, 'pesce')
+    expect(screen.getByRole('heading', { name: 'Nessun risultato' })).toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: 'Azzera ricerca' }))
+    expect(screen.getByRole('heading', { name: lunchRecipe.name })).toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: `Elimina ${lunchRecipe.name}` }))
+    const firstDialog = screen.getByRole('alertdialog', { name: 'Eliminare la ricetta?' })
+    expect(within(firstDialog).getByText(lunchRecipe.name)).toBeInTheDocument()
+    await user.click(within(firstDialog).getByRole('button', { name: 'Annulla' }))
+    expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: `Elimina ${lunchRecipe.name}` }))
+    const confirmation = screen.getByRole('alertdialog', { name: 'Eliminare la ricetta?' })
+    await user.click(within(confirmation).getByRole('button', { name: 'Elimina' }))
+
+    expect(screen.getByRole('heading', { name: 'Nessuna ricetta' })).toBeInTheDocument()
+  })
+
+  it('clears an active chooser filter when no recipes match', async () => {
+    const user = userEvent.setup()
+    renderApp('/scegli/lunch')
+
+    await user.click(screen.getByRole('button', { name: 'Pesce' }))
+    expect(screen.getByRole('heading', { name: 'Nessuna ricetta trovata' })).toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: 'Rimuovi filtri' }))
+    expect(screen.getByRole('heading', { name: lunchRecipe.name })).toBeInTheDocument()
+  })
+
+  it('shows recipe details and the empty preparation state', () => {
+    renderApp(`/ricette/${lunchRecipe.id}`)
+
+    expect(screen.getByRole('heading', { level: 1, name: lunchRecipe.name })).toBeInTheDocument()
+    const ingredients = screen.getByRole('heading', { name: 'Ingredienti' }).closest('section')
+    expect(ingredients).not.toBeNull()
+    expect(within(ingredients as HTMLElement).getByText('Pasta')).toBeInTheDocument()
+    expect(within(ingredients as HTMLElement).getByText('Ceci')).toBeInTheDocument()
+    expect(screen.getByText('Nessun passaggio salvato.')).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Modifica' })).toHaveAttribute(
+      'href',
+      `/ricette/${lunchRecipe.id}/modifica`,
+    )
+  })
+
+  it('redirects an invalid meal chooser back to the dashboard', () => {
+    renderApp('/scegli/not-a-meal')
+
+    expect(screen.getByRole('heading', { level: 1, name: 'I tuoi pasti' })).toBeInTheDocument()
+  })
 })
