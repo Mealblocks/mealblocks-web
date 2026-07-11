@@ -1,3 +1,5 @@
+[![SonarQube Cloud](https://sonarcloud.io/images/project_badges/sonarcloud-light.svg)](https://sonarcloud.io/summary/new_code?id=Mealblocks_mealblocks-web)
+
 # Mealblocks Web
 
 Mealblocks is a mobile-first recipe holder that lets one person choose recipes for breakfast, lunch, snack, and dinner. The application is built with React, TypeScript, and Vite and stores its state in the browser.
