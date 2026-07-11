@@ -14,7 +14,7 @@ ENV VITE_BASE_PATH=${VITE_BASE_PATH}
 
 RUN npm run build
 
-FROM nginxinc/nginx-unprivileged:1.30.3-alpine AS runtime
+FROM nginxinc/nginx-unprivileged:1.31.2-alpine AS runtime
 
 COPY docker/nginx.conf /etc/nginx/conf.d/default.conf
 COPY docker/security-headers.conf /etc/nginx/security-headers.conf
